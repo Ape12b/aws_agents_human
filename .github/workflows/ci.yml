@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Backend tests
+        run: docker compose --profile test run --build --rm test
+      - name: Production Manager tests
+        run: docker compose --profile test run --build --rm production-test
+      - name: Web production build
+        run: docker compose build web
+      - name: AgentCore ARM64 image
+        run: docker compose --profile agentcore build agent-runtime
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: infrastructure/package-lock.json
+      - name: CDK type-check and synth
+        working-directory: infrastructure
+        run: npm ci && npm test -- --quiet

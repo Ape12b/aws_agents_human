@@ -1,0 +1,68 @@
+services:
+  test:
+    build:
+      context: ./backend
+      target: test
+    profiles: ["test"]
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      APP_ENV: local
+      ANALYZER_MODE: ${ANALYZER_MODE:-local}
+      DATABASE_BACKEND: sqlite
+      SQLITE_PATH: /data/signflow.db
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
+      PRODUCTION_MANAGER_URL: http://production-manager:8080
+    ports:
+      - "${API_PORT:-18080}:8080"
+    volumes:
+      - signflow-data:/data
+    restart: unless-stopped
+    depends_on:
+      production-manager:
+        condition: service_healthy
+
+  production-manager:
+    build:
+      context: ./production_manager
+      target: runtime
+    restart: unless-stopped
+
+  production-test:
+    build:
+      context: ./production_manager
+      target: test
+    profiles: ["test"]
+
+  agent-runtime:
+    build:
+      context: .
+      dockerfile: agent_runtime/Dockerfile
+      target: runtime
+      platforms: ["linux/arm64"]
+    platform: linux/arm64
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
+    profiles: ["agentcore"]
+    ports:
+      - "${AGENTCORE_LOCAL_PORT:-18081}:8080"
+
+  web:
+    build:
+      context: ./frontend
+    environment:
+      API_INTERNAL_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  signflow-data:

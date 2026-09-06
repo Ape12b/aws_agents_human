@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.next/
+coverage/
+dist/
+cdk.out/
+

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "vhb-silicone-interior-drywall",
+    "name": "VHB tape with neutral-cure silicone",
+    "allowed_environments": ["interior"],
+    "allowed_surfaces": ["painted drywall", "painted gypsum board", "painted metal", "glass"],
+    "component_skus": ["VHB-4950", "SIL-NEUTRAL-CLEAR"],
+    "rationale": "Common concealed mounting combination for lightweight interior panels on approved surfaces.",
+    "warnings": [
+      "Verify paint adhesion and surface preparation.",
+      "Not a structural-engineering recommendation.",
+      "Installer and estimator approval required."
+    ],
+    "requires_human_approval": true
+  }
+]
+

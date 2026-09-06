@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ACRYLIC-NG-125-48X96",
+    "description": "1/8-inch non-glare acrylic, 48 x 96",
+    "material": "non-glare acrylic",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet"
+  },
+  {
+    "id": "ACRYLIC-CLEAR-125-48X96",
+    "description": "1/8-inch clear acrylic, 48 x 96",
+    "material": "clear acrylic",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet"
+  }
+]
+

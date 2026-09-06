@@ -1,0 +1,32 @@
+{
+  "ACRYLIC-NG-125-48X96": {
+    "description": "1/8-inch non-glare acrylic, 48 x 96",
+    "available": 1,
+    "unit": "sheet"
+  },
+  "ACRYLIC-CLEAR-125-48X96": {
+    "description": "1/8-inch clear acrylic, 48 x 96",
+    "available": 5,
+    "unit": "sheet"
+  },
+  "VHB-4950": {
+    "description": "VHB mounting tape",
+    "available": 500,
+    "unit": "ft"
+  },
+  "SIL-NEUTRAL-CLEAR": {
+    "description": "Neutral-cure clear silicone",
+    "available": 12,
+    "unit": "tube"
+  },
+  "EXTRUSION-AL-2IN-20FT": {
+    "description": "2-inch aluminum sign-box extrusion, 20-foot length",
+    "available": 6,
+    "unit": "length"
+  },
+  "ANGLE-AL-1IN-20FT": {
+    "description": "1-inch aluminum angle, 20-foot length",
+    "available": 8,
+    "unit": "length"
+  }
+}

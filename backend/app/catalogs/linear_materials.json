@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EXTRUSION-AL-2IN-20FT",
+    "description": "2-inch aluminum sign-box extrusion, 20-foot length",
+    "stock_length_ft": 20,
+    "unit": "length"
+  },
+  {
+    "id": "ANGLE-AL-1IN-20FT",
+    "description": "1-inch aluminum angle, 20-foot length",
+    "stock_length_ft": 20,
+    "unit": "length"
+  }
+]
