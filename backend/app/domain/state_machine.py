@@ -26,6 +26,7 @@ TRANSITIONS: dict[ProjectStatus, tuple[TransitionRule, ...]] = {
     ),
     ProjectStatus.READY_FOR_REVIEW: (
         TransitionRule(ProjectStatus.NEEDS_INFORMATION, frozenset({"agent", "system"})),
+        TransitionRule(ProjectStatus.READY_FOR_REVIEW, frozenset({"agent", "system"})),
         TransitionRule(ProjectStatus.APPROVED, frozenset({"human"})),
     ),
     ProjectStatus.APPROVED: (

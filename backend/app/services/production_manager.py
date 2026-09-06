@@ -38,7 +38,7 @@ class HttpProductionManager:
                 json={
                     "project_id": project.id,
                     "operation_count": len(project.plan.routing),
-                    "quantity": project.specification.quantity,
+                    "quantity": sum(item.quantity or 0 for item in project.sign_items),
                     "requirements": _requirements(project),
                     "shop_load_pct": {"Paint": 87, "Graphics": 64, "Assembly": 58},
                 },
