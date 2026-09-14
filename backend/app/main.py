@@ -1,5 +1,6 @@
 import logging
 import os
+from datetime import datetime, timezone
 from time import perf_counter
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
@@ -58,6 +59,22 @@ def create_app(project_service: ProjectService | None = None) -> FastAPI:
         yield
 
     api = FastAPI(title="SignFlow API", version="0.1.0", lifespan=lifespan)
+
+    demo_cutoff = os.getenv("DEMO_EXPIRES_AT")
+    demo_expiry = datetime.fromisoformat(demo_cutoff.replace("Z", "+00:00")) if demo_cutoff else None
+    if demo_expiry is not None and demo_expiry.tzinfo is None:
+        raise ValueError("DEMO_EXPIRES_AT must include a timezone")
+
+    @api.middleware("http")
+    async def enforce_demo_expiry(request, call_next):
+        if (demo_expiry is not None and request.url.path != "/health"
+                and datetime.now(timezone.utc) >= demo_expiry):
+            return Response("This reviewer demo has expired.", status_code=410,
+                            headers={"Cache-Control": "no-store"})
+        response = await call_next(request)
+        if demo_expiry is not None:
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @api.middleware("http")
     async def log_request_duration(request, call_next):

@@ -13,3 +13,23 @@ coverage/
 dist/
 cdk.out/
 
+
+# Private credentials and local publication work
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+**/credentials.json
+**/password_input.json
+**/storageState*.json
+**/auth-state*.json
+~$*
+docs/presentation/
+docs/manual-comparison/architecture/*.mp4
+docs/manual-comparison/*-timer.mp4
+docs/manual-comparison/replacement-final-slide.mp4
+docs/manual-comparison/signflow-final-demo.mp4
+docs/manual-comparison/*-qa.jpg
+docs/manual-comparison/qa-*.jpg
+docs/manual-comparison/architecture/03-actual-workflow.*

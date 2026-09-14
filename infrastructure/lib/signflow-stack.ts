@@ -83,8 +83,9 @@ export class SignFlowStack extends cdk.Stack {
     agentRole.addToPolicy(new iam.PolicyStatement({
       actions: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
       resources: [
-        `arn:${this.partition}:bedrock:*::foundation-model/*`,
-        `arn:${this.partition}:bedrock:*:${this.account}:inference-profile/*`,
+        `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/us.amazon.nova-lite-v1:0`,
+        ...["us-east-1", "us-east-2", "us-west-2"].map(region =>
+          `arn:${this.partition}:bedrock:${region}::foundation-model/amazon.nova-lite-v1:0`),
       ],
     }));
     agentRole.addToPolicy(new iam.PolicyStatement({

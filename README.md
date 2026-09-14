@@ -74,3 +74,11 @@ Descriptions now create an editable draft sheet before calculation. Save the rev
 ## License
 
 [MIT](LICENSE).
+
+## Submission resources
+
+The [architecture diagram](docs/SignFlowArchitecture.png) and [workflow diagram](docs/blog/Workflow.png) show the implemented application flow. The [blog draft](docs/blog/BuilderDraft.md) explains the motivation, agent roles, and comparison scope.
+
+The temporary reviewer deployment uses a separate Cognito pool and project table. Its access deadline is enforced by both application services and scheduled account disablement. Credentials are supplied privately and are never committed. See [the verification record](docs/blog/DemoAccessPlan.md).
+
+CI runs on both main and master, scans Git history for secrets, tests the services, and builds the frontend and infrastructure. Local credentials, recordings, presentation exports, and generated infrastructure output are excluded from new commits.

@@ -10,3 +10,13 @@ frontend/.next
 infrastructure/node_modules
 infrastructure/cdk.out
 cdk.out
+
+.env.*
+.aws
+**/credentials.json
+**/password_input.json
+**/storageState*.json
+**/auth-state*.json
+**/*.pem
+**/*.key
+docs

@@ -35,8 +35,7 @@ After deployment, create estimator users in the emitted Cognito user pool and ma
 
 The API now sets `ANALYZER_MODE=bedrock` and uses `us.amazon.nova-lite-v1:0` directly.
 Its IAM inference permissions are limited to that profile and its three Nova Lite model
-ARNs. `BedrockModelId` still configures the optional AgentCore runtime; changing the direct
-API model requires updating both its environment and the matching IAM resources.
+ARNs. `BedrockModelId` configures the optional AgentCore runtime, whose permissions are also restricted to Nova Lite. Changing either model requires updating its environment and matching IAM resources.
 Extraction has no production tools; the backend computes the canonical plan afterward.
 CloudWatch API logs include `intake_model` elapsed time/cycles/tokens and `api_request`
 elapsed time. The optional AgentCore path also logs `intake_runtime` duration.
