@@ -31,10 +31,10 @@ class DynamoDBProjectRepository:
             self.table.put_item(
                 Item=item,
                 ConditionExpression=(
-                    "attribute_not_exists(project_id) OR #version = :previous_version"
+                    "attribute_not_exists(project_id)" if project.version == 1 else "#version = :previous_version"
                 ),
-                ExpressionAttributeNames={"#version": "version"},
-                ExpressionAttributeValues={":previous_version": project.version - 1},
+                **({} if project.version == 1 else {"ExpressionAttributeNames": {"#version": "version"},
+                    "ExpressionAttributeValues": {":previous_version": project.version - 1}}),
             )
         except ClientError as exception:
             if exception.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
@@ -61,3 +61,15 @@ class DynamoDBProjectRepository:
             items.extend(response.get("Items", []))
         items.sort(key=lambda item: item["updated_at"], reverse=True)
         return [Project.model_validate_json(item["document"]) for item in items]
+
+
+    def delete(self, project_id: str, version: int) -> None:
+        try:
+            self.table.delete_item(Key={"project_id": project_id},
+                ConditionExpression="#version = :version",
+                ExpressionAttributeNames={"#version": "version"},
+                ExpressionAttributeValues={":version": version})
+        except ClientError as error:
+            if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                raise ConcurrentProjectUpdate(project_id) from error
+            raise

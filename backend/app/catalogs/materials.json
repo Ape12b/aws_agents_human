@@ -6,7 +6,20 @@
     "thickness_in": 0.125,
     "stock_width_in": 48,
     "stock_height_in": 96,
-    "unit": "sheet"
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
   },
   {
     "id": "ACRYLIC-CLEAR-125-48X96",
@@ -15,7 +28,129 @@
     "thickness_in": 0.125,
     "stock_width_in": 48,
     "stock_height_in": 96,
-    "unit": "sheet"
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
+  },
+  {
+    "id": "ALUMINUM-125",
+    "description": "1/8-inch aluminum",
+    "material": "aluminum",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
+  },
+  {
+    "id": "PVC-125",
+    "description": "1/8-inch expanded PVC",
+    "material": "expanded PVC",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
+  },
+  {
+    "id": "ACM-125",
+    "description": "1/8-inch aluminum composite",
+    "material": "aluminum composite",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
+  },
+  {
+    "id": "POLYCARBONATE-125",
+    "description": "1/8-inch polycarbonate",
+    "material": "polycarbonate",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
+  },
+  {
+    "id": "STAINLESS-125",
+    "description": "1/8-inch stainless steel",
+    "material": "stainless steel",
+    "thickness_in": 0.125,
+    "stock_width_in": 48,
+    "stock_height_in": 96,
+    "unit": "sheet",
+    "stock_sizes": [
+      {
+        "width_in": 48,
+        "height_in": 96,
+        "label": "4 ft x 8 ft"
+      },
+      {
+        "width_in": 60,
+        "height_in": 120,
+        "label": "5 ft x 10 ft"
+      }
+    ],
+    "stock_note": "Planning sizes; confirm supplier availability and grade before purchasing."
   }
 ]
-

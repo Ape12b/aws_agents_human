@@ -3,30 +3,108 @@
     "name": "flat panel room IDs",
     "brief": "Project: Clinic Room IDs. Make 24 flat-panel signs, 8 x 10 inches, from ACRYLIC-NG-125-48X96 at 0.125 inch. Painted black, raised acrylic graphics, raster Braille, interior on painted drywall, with VHB and silicone.",
     "expected_family": "flat_panel",
-    "expected_fields": {"quantity": 24, "width_in": 8, "height_in": 10, "panel_material_id": "ACRYLIC-NG-125-48X96"}
+    "expected_fields": {
+      "quantity": 24,
+      "width_in": 8,
+      "height_in": 10,
+      "panel_material_id": "ACRYLIC-NG-125-48X96"
+    }
   },
   {
     "name": "illuminated sign box",
     "brief": "Project: Lobby Box. Build 2 illuminated sign boxes, 24 x 36 x 6 inches, two faces each, using ACRYLIC-CLEAR-125-48X96 at 0.125 inch and EXTRUSION-AL-2IN-20FT. Use approved 12V LED modules, painted finish, interior on painted metal.",
     "expected_family": "sign_box",
-    "expected_fields": {"quantity": 2, "face_count": 2, "depth_in": 6, "illuminated": true}
+    "expected_fields": {
+      "quantity": 2,
+      "face_count": 2,
+      "depth_in": 6,
+      "illuminated": true,
+      "panel_material_id": "ACRYLIC-CLEAR-125-48X96",
+      "thickness_in": 0.125,
+      "lighting_system": "12V LED modules",
+      "mounting_surface": "painted metal"
+    }
   },
   {
     "name": "acrylic letters",
     "brief": "Project: Reception Letters. Cut 18 acrylic letters from ACRYLIC-CLEAR-125-48X96 at 0.125 inch. Use a conservative 8 x 12 inch maximum envelope per letter, painted finish, interior on painted drywall.",
     "expected_family": "acrylic_letters",
-    "expected_fields": {"letter_count": 18, "max_letter_width_in": 8, "max_letter_height_in": 12}
+    "expected_fields": {
+      "letter_count": 18,
+      "max_letter_width_in": 8,
+      "max_letter_height_in": 12,
+      "paint_color": null,
+      "paint_code": null,
+      "braille_method": null
+    }
   },
   {
     "name": "thermoformed faces",
     "brief": "Project: Exterior Formed Faces. Produce 4 thermoformed faces, 30 x 48 inches with 4 inch formed depth, from ACRYLIC-CLEAR-125-48X96 at 0.125 inch, painted finish, exterior on painted metal.",
     "expected_family": "thermoformed",
-    "expected_fields": {"quantity": 4, "width_in": 30, "height_in": 48, "depth_in": 4}
+    "expected_fields": {
+      "quantity": 4,
+      "width_in": 30,
+      "height_in": 48,
+      "depth_in": 4
+    }
   },
   {
     "name": "miscellaneous fabrication",
     "brief": "Project: Custom Brackets. Miscellaneous fabrication using aluminum plate. Approved operations are Waterjet, Brake, TIG Weld, Grind, Paint, Assembly, and QC.",
     "expected_family": "miscellaneous",
-    "expected_fields": {"custom_operations": ["Waterjet", "Brake", "TIG Weld", "Grind", "Paint", "Assembly", "QC"]}
+    "expected_fields": {
+      "custom_operations": [
+        "Waterjet",
+        "Brake",
+        "TIG Weld",
+        "Grind",
+        "Paint",
+        "Assembly",
+        "QC"
+      ],
+      "quantity": null,
+      "width_in": null,
+      "height_in": null
+    }
+  },
+  {
+    "name": "mixed room and wayfinding rows",
+    "brief": "Project: Clinic Schedule. 100 room identification signs, 8 x 10 inches, fabricated from 1/8-inch non-glare acrylic and painted black. White raised acrylic letters with raster Braille. Interior installation. Use VHB and silicone.\n200 wayfinding signs, 60 x 10 inches, fabricated from 1/8-inch aluminum with printed graphics. Interior installation. Use mechanical fasteners.",
+    "expected_items": [
+      {
+        "sign_family": "flat_panel",
+        "quantity": 100,
+        "width_in": 8,
+        "height_in": 10,
+        "panel_material_id": "ACRYLIC-NG-125-48X96",
+        "thickness_in": 0.125,
+        "paint_color": "black",
+        "braille_method": "raster"
+      },
+      {
+        "sign_family": "flat_panel",
+        "quantity": 200,
+        "width_in": 60,
+        "height_in": 10,
+        "panel_material_id": "ALUMINUM-125",
+        "thickness_in": 0.125,
+        "paint_color": null,
+        "braille_method": null
+      }
+    ]
+  },
+  {
+    "name": "unlisted material must remain unresolved",
+    "brief": "Project: Brass Plaques. Make 12 room identification signs, 6 x 8 inches, from 1/4-inch brass. Interior installation.",
+    "expected_family": "flat_panel",
+    "expected_fields": {
+      "quantity": 12,
+      "width_in": 6,
+      "height_in": 8,
+      "panel_material_id": null,
+      "thickness_in": 0.25,
+      "requested_material": "brass"
+    }
   }
 ]

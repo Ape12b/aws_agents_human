@@ -110,3 +110,46 @@ def test_miscellaneous_plan_requires_human_route_but_not_fake_material_math() ->
     assert plan.sheet_calculation is None
     assert plan.bom == []
     assert "tig_weld" in [step.operation for step in plan.routing]
+
+
+def test_unknown_panel_sku_requests_information_instead_of_raising() -> None:
+    extraction = extraction_with(panel_material_id="non-glare-acrylic-1/8-inch")
+    status, missing, plan = build_canonical_plan(extraction)
+    assert status == ProjectStatus.NEEDS_INFORMATION
+    assert any(f.field == "S001.panel_material_id" and f.severity == "required" for f in missing)
+    assert plan.bom == []
+    assert extraction.sign_items[0].panel_material_id == "non-glare-acrylic-1/8-inch"
+
+
+def test_unsupported_second_material_blocks_the_entire_plan() -> None:
+    extraction = extraction_with()
+    aluminum = extraction_with(quantity=200, width_in=60, panel_material_id="aluminum-1/8-inch").specification
+    extraction.sign_items.append(aluminum)
+    status, missing, plan = build_canonical_plan(extraction)
+    assert status == ProjectStatus.NEEDS_INFORMATION
+    assert any(f.field == "S002.panel_material_id" for f in missing)
+    assert [i.quantity for i in extraction.sign_items] == [100, 200]
+    assert plan.bom == []
+
+
+def test_stock_thickness_conflict_requests_clarification() -> None:
+    status, missing, plan = build_canonical_plan(extraction_with(thickness_in=0.25))
+    assert status == ProjectStatus.NEEDS_INFORMATION
+    assert any(f.field == "S001.thickness_in" for f in missing)
+    assert plan.bom == []
+
+
+def test_unknown_extrusion_requests_clarification() -> None:
+    status, missing, plan = build_canonical_plan(extraction_with(
+        sign_family="sign_box", depth_in=6, face_count=2, extrusion_sku="invented-extrusion"
+    ))
+    assert status == ProjectStatus.NEEDS_INFORMATION
+    assert any(f.field == "S001.extrusion_sku" for f in missing)
+    assert plan.bom == []
+
+
+def test_oversized_sheet_layout_returns_actionable_planning_error():
+    import pytest
+    from app.services.planning import PlanningError
+    with pytest.raises(PlanningError, match="Confirm the finished dimensions"):
+        build_canonical_plan(extraction_with(width_in=120, height_in=120))

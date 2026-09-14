@@ -68,10 +68,10 @@ def _part_batch(item: SignSpecification) -> tuple[str, float, float, int, bool]:
         width = item.max_letter_width_in
         height = item.max_letter_height_in
         quantity = item.letter_count
-    return item.line_item_id, width, height, quantity, True
+    return item.line_item_id, width, height, quantity, item.allow_rotation
 
 
-def build_canonical_plan(extraction: IntakeExtraction) -> tuple[ProjectStatus, list[MissingField], ProductionPlan]:
+def build_canonical_plan(extraction: IntakeExtraction, panel_plan: ProductionPlan | None = None) -> tuple[ProjectStatus, list[MissingField], ProductionPlan]:
     """Build one auditable plan from every extracted sign line item."""
     items = extraction.sign_items
     missing = _scoped_missing(items)
@@ -131,16 +131,23 @@ def build_canonical_plan(extraction: IntakeExtraction) -> tuple[ProjectStatus, l
                 stock_length_ft=linear_material["stock_length_ft"],
             ))
 
-    sheet_calculations = []
-    bom: list[BOMLine] = []
-    for material_id, grouped_items in material_groups.items():
+    sheet_calculations = list(panel_plan.sheet_calculations) if panel_plan else []
+    bom: list[BOMLine] = list(panel_plan.bom) if panel_plan else []
+    for material_id, grouped_items in ([] if panel_plan else material_groups.items()):
         material = _find_material(material_id)
-        calculation = calculate_mixed_sheet_material(
-            material_id=material_id,
-            part_batches=[_part_batch(item) for item in grouped_items],
-            stock_width_in=material["stock_width_in"],
-            stock_height_in=material["stock_height_in"],
-        )
+        try:
+            calculation = calculate_mixed_sheet_material(
+                material_id=material_id,
+                part_batches=[_part_batch(item) for item in grouped_items],
+                stock_width_in=material["stock_width_in"],
+                stock_height_in=material["stock_height_in"],
+            )
+        except ValueError as error:
+            item_ids = ", ".join(item.line_item_id or "unknown" for item in grouped_items)
+            raise PlanningError(
+                f"Sheet layout for {item_ids} ({material_id}): {error}. "
+                "Confirm the finished dimensions and approved stock sheet size."
+            ) from error
         sheet_calculations.append(calculation)
         bom.append(BOMLine(
             sku=material_id,

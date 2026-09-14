@@ -51,13 +51,15 @@ def test_full_project_lifecycle_and_inventory_block(tmp_path: Path) -> None:
     assert response.status_code == 201
     project = response.json()
     project_id = project["id"]
-    assert project["status"] == "needs_information"
+    assert project["status"] == "draft"
 
     response = client.post(
         f"/projects/{project_id}/clarifications",
         json={"clarification": "Painted drywall; use approved paint P-100."},
     )
     assert response.status_code == 200
+    assert response.json()["status"] == "draft"
+    response = client.post(f"/projects/{project_id}/gauge", json={"version": response.json()["version"]})
     assert response.json()["status"] == "ready_for_review"
 
     response = client.post(
@@ -135,7 +137,7 @@ def test_ready_draft_clarification_is_saved_without_bypassing_approval(tmp_path:
     assert response.status_code == 201
     draft = response.json()
     project_id = draft["id"]
-    assert draft["status"] == "ready_for_review"
+    assert draft["status"] == "draft"
     assert [field["field"] for field in draft["missing_fields"]] == ["S001.paint_code"]
 
     response = client.post(f"/projects/{project_id}/clarifications", json={
@@ -143,7 +145,7 @@ def test_ready_draft_clarification_is_saved_without_bypassing_approval(tmp_path:
     })
     assert response.status_code == 200
     updated = response.json()
-    assert updated["status"] == "ready_for_review"
+    assert updated["status"] == "draft"
     assert updated["specification"]["paint_code"] == "P-100"
     assert updated["missing_fields"] == []
     assert updated["version"] == draft["version"] + 1
@@ -156,6 +158,8 @@ def test_ready_draft_clarification_is_saved_without_bypassing_approval(tmp_path:
         "actor_id": "estimator-1"
     }).status_code == 409
 
+    gauged = client.post(f"/projects/{project_id}/gauge", json={"version": updated["version"]})
+    assert gauged.status_code == 200
     approved = client.post(f"/projects/{project_id}/approve", json={
         "actor_id": "estimator-1"
     }).json()
@@ -164,3 +168,76 @@ def test_ready_draft_clarification_is_saved_without_bypassing_approval(tmp_path:
     })
     assert response.status_code == 409
     assert client.get(f"/projects/{project_id}").json() == approved
+
+
+def test_invalid_catalog_sku_can_be_corrected_through_clarification(tmp_path: Path) -> None:
+    class CatalogAnalyzer(FakeAnalyzer):
+        def analyze(self, **kwargs):
+            extraction = super().analyze(**kwargs)
+            item = extraction.sign_items[0]
+            item.mounting_surface = "painted drywall"
+            if not kwargs.get("clarification"):
+                item.panel_material_id = "non-glare-acrylic-1/8-inch"
+            return extraction
+
+    client = TestClient(create_app(ProjectService(
+        SQLiteProjectRepository(str(tmp_path / "catalog.db")), CatalogAnalyzer()
+    )))
+    response = client.post("/projects/intake", json={
+        "source_summary": "100 signs from 1/8-inch non-glare acrylic."
+    })
+    assert response.status_code == 201
+    draft = response.json()
+    assert draft["status"] == "draft"
+    project_id = draft["id"]
+    assert client.post(f"/projects/{project_id}/approve", json={"actor_id": "estimator"}).status_code == 409
+    response = client.post(f"/projects/{project_id}/clarifications", json={
+        "clarification": "Use ACRYLIC-NG-125-48X96 and paint P-100."
+    })
+    assert response.status_code == 200
+    updated = response.json()
+    assert updated["status"] == "draft"
+    assert updated["plan"]["bom"] == []
+    gauged = client.post(f"/projects/{project_id}/gauge", json={"version": updated["version"]}).json()
+    assert gauged["plan"]["bom"][0]["sku"] == "ACRYLIC-NG-125-48X96"
+    assert updated["version"] == draft["version"] + 1
+    assert client.get(f"/projects/{project_id}").json() == gauged
+
+
+def test_failed_clarification_returns_retry_message_and_preserves_draft(tmp_path: Path) -> None:
+    from app.agent.service import IntakeUnavailable
+
+    class FailingAnalyzer(FakeAnalyzer):
+        def analyze(self, **kwargs):
+            if kwargs.get("clarification"):
+                raise IntakeUnavailable("private runtime error")
+            return super().analyze(**kwargs)
+
+    client = TestClient(create_app(ProjectService(
+        SQLiteProjectRepository(str(tmp_path / "failure.db")), FailingAnalyzer()
+    )))
+    draft = client.post("/projects/intake", json={
+        "source_summary": "100 signs in an estimator-approved summary."
+    }).json()
+    project_id = draft["id"]
+    response = client.post(f"/projects/{project_id}/clarifications", json={
+        "clarification": "Painted drywall and P-100."
+    })
+    assert response.status_code == 503
+    assert "Please retry" in response.text
+    assert "private runtime error" not in response.text
+    assert client.get(f"/projects/{project_id}").json() == draft
+
+
+def test_direct_bedrock_mode_overrides_optional_runtime(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setenv("ANALYZER_MODE", "bedrock")
+    monkeypatch.setenv("AGENT_RUNTIME_ARN", "optional-runtime")
+    monkeypatch.setenv("DATABASE_BACKEND", "sqlite")
+    monkeypatch.setenv("SQLITE_PATH", str(tmp_path / "direct.db"))
+    monkeypatch.setattr("app.main.StrandsIntakeAnalyzer", lambda: calls.append("direct") or FakeAnalyzer())
+    def unexpected_runtime(*args):
+        raise AssertionError("Direct extraction must not create an AgentCore session")
+    monkeypatch.setattr("app.main.AgentCoreIntakeAnalyzer", unexpected_runtime)
+    create_app()
+    assert calls == ["direct"]

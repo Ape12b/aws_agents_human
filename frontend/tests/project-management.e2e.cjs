@@ -1,0 +1,42 @@
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+(async () => {
+  const base = process.env.SHEET_TEST_URL || 'http://localhost:3001';
+  const browser = await chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:1440,height:1000}});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const response = await page.request.post(base+'/api/projects/intake', {data:{source_summary:'Project: Archive browser test '+Date.now()+'\n2 room identification signs, 8 x 10 inches, non-glare acrylic.'}});
+    assert.equal(response.status(), 201);
+    const project = await response.json();
+    await page.goto(base);
+    let row = page.locator(`[data-project-id="${project.id}"]`);
+    await row.getByRole('button', {name:'Archive',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'archived. Find it'}).waitFor();
+    assert.equal(await row.count(),0);
+    await page.getByRole('button', {name:'Archived',exact:true}).click();
+    await row.getByRole('button', {name:'Restore',exact:true}).waitFor();
+    await row.getByRole('link').click();
+    await page.getByText('This project is archived and read-only.', {exact:false}).waitFor();
+    assert.equal(await page.getByLabel('Item S001 description').isDisabled(),true);
+    await page.goto(base);
+    await page.getByRole('button', {name:'Archived',exact:true}).click();
+    await row.getByRole('button', {name:'Restore',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'restored to Active'}).waitFor();
+    await page.getByRole('button', {name:'Active',exact:true}).click();
+    await row.getByRole('button', {name:'Delete',exact:true}).click();
+    await row.getByLabel('Type the project name to confirm').fill('incorrect name');
+    assert.equal(await row.getByRole('button',{name:'Permanently delete',exact:true}).isDisabled(),true);
+    await row.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal((await page.request.get(base+'/api/projects/'+project.id)).status(),200);
+    await row.getByRole('button', {name:'Delete',exact:true}).click();
+    await row.getByLabel('Type the project name to confirm').fill(project.name);
+    await row.getByRole('button',{name:'Permanently delete',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'Project permanently deleted'}).waitFor();
+    assert.equal((await page.request.get(base+'/api/projects/'+project.id)).status(),404);
+    assert.equal(await row.count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS: archive, archived read-only view, restore, cancel deletion, confirm deletion, and 204 proxy handling');
+  } finally {await browser.close();}
+})().catch(e => {console.error(e);process.exitCode=1;});

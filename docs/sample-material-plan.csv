@@ -1,0 +1,12 @@
+﻿"SignFlow material plan","Riverside Clinic – Level 2"
+"Saved version","3"
+"Coverage","All gauged items"
+"Scope","Panel blanks only; stock availability and grade require confirmation"
+
+"Material SKU","Stock width (in)","Stock height (in)","Sheets","Placed blanks","Utilization (%)"
+"ACRYLIC-NG-125-48X96","48","96","3","100","57.87"
+"ALUMINUM-125","48","96","50","200","52.08"
+
+"Sign item","Description","Quantity","Width (in)","Height (in)","Material selected","Gauging issue"
+"S001","room identification signs","100","8","10","ACRYLIC-NG-125-48X96",""
+"S002","wayfinding signs","200","60","10","ALUMINUM-125",""

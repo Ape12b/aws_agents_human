@@ -1,0 +1,11 @@
+{
+  "environment": "local interface, real Bedrock, large-brief batching fix",
+  "manual_recording_seconds": 1226.766633,
+  "automated_checks": true,
+  "intake_seconds": 6.722,
+  "gauge_seconds": 1.871,
+  "workflow_seconds": 38.995,
+  "rows": 20,
+  "panels": 211,
+  "sheets": 24
+}

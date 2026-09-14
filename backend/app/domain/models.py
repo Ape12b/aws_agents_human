@@ -36,7 +36,13 @@ class SignSpecification(BaseModel):
     quantity: int | None = Field(default=None, gt=0)
     width_in: float | None = Field(default=None, gt=0)
     height_in: float | None = Field(default=None, gt=0)
+    requested_material: str | None = None
+    requested_thickness_in: float | None = Field(default=None, gt=0)
     panel_material_id: str | None = None
+    allow_rotation: bool = True
+    custom_stock_width_in: float | None = Field(default=None, gt=0)
+    custom_stock_height_in: float | None = Field(default=None, gt=0)
+    custom_stock_source: str | None = None
     thickness_in: float | None = Field(default=None, gt=0)
     finish: str | None = None
     paint_color: str | None = None
@@ -194,6 +200,12 @@ class Project(BaseModel):
     missing_fields: list[MissingField] = Field(default_factory=list)
     plan: ProductionPlan = Field(default_factory=ProductionPlan)
     status: ProjectStatus = ProjectStatus.DRAFT
+    workflow_stage: Literal["sheet", "gauged"] = "sheet"
+    material_approvals: dict[str, str] = Field(default_factory=dict)
+    material_conflicts: dict[str, str] = Field(default_factory=dict)
+    gauging_issues: dict[str, str] = Field(default_factory=dict)
+    stock_research: dict[str, list[dict[str, str]]] = Field(default_factory=dict)
+    archived_at: datetime | None = None
     version: int = 1
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

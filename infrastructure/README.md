@@ -5,7 +5,7 @@ This CDK stack builds and deploys all application components as ARM64 containers
 - Next.js web service on ECS Fargate behind an HTTPS Application Load Balancer
 - FastAPI application service on ECS Fargate, reachable only from the web service
 - Production Manager simulator on ECS Fargate, reachable only from the API
-- Strands intake agent on Amazon Bedrock AgentCore Runtime
+- Strands extraction using Nova Lite directly from the API, plus an optional AgentCore runtime
 - DynamoDB project storage with point-in-time recovery
 - Cognito hosted login with mandatory authenticator-app MFA
 
@@ -29,3 +29,19 @@ npx cdk deploy \
 ```
 
 After deployment, create estimator users in the emitted Cognito user pool and map the application hostname to `LoadBalancerDnsName` in DNS.
+
+
+### Intake latency fix
+
+The API now sets `ANALYZER_MODE=bedrock` and uses `us.amazon.nova-lite-v1:0` directly.
+Its IAM inference permissions are limited to that profile and its three Nova Lite model
+ARNs. `BedrockModelId` still configures the optional AgentCore runtime; changing the direct
+API model requires updating both its environment and the matching IAM resources.
+Extraction has no production tools; the backend computes the canonical plan afterward.
+CloudWatch API logs include `intake_model` elapsed time/cycles/tokens and `api_request`
+elapsed time. The optional AgentCore path also logs `intake_runtime` duration.
+
+Redeploy the existing stack from this directory using `npx cdk deploy SignFlowStack --profile signflow`.
+Verify a new intake and clarification on the authenticated site after the rollout.
+The opt-in `python -m evals.live_intake_smoke` from `backend` checks the regression
+against real Bedrock credentials and incurs inference charges. It does not write projects.

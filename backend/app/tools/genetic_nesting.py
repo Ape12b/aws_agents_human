@@ -62,7 +62,11 @@ def decode_layout(
             (part.height, part.width) if rotated else (part.width, part.height)
         )
         if part_width > sheet_width or part_height > sheet_height:
-            raise ValueError("The part does not fit on the selected stock sheet")
+            if part.allow_rotation and part_height <= sheet_width and part_width <= sheet_height:
+                part_width, part_height = part_height, part_width
+                rotated = not rotated
+            else:
+                raise ValueError(f"Part {part_index + 1} ({part.width} x {part.height} in) cannot fit usable stock {sheet_width} x {sheet_height} in in either permitted orientation")
 
         candidates = [
             (rectangle.area, index)
@@ -147,6 +151,11 @@ def run_optimizer(
         )
         for _ in range(population_size)
     ]
+    # Include predictable shop-floor layouts before exploring random candidates.
+    # Random rotation genes alone can miss a uniform three-up arrangement.
+    baseline_orders = [list(range(part_count)), sorted(range(part_count), key=lambda i: parts[i].width * parts[i].height, reverse=True)]
+    baselines = [(order.copy(), [rotation] * part_count) for order in baseline_orders for rotation in (0, 1)]
+    population[:min(len(baselines), population_size)] = baselines[:population_size]
     best_fitness = -1.0
     best_layout: tuple[int, list[Placement], float] | None = None
 
@@ -157,9 +166,10 @@ def run_optimizer(
                 order, rotations, parts, sheet_width, sheet_height, kerf
             )
             sheets_used, _, largest_offcut = layout
-            fitness = (1.0 / sheets_used) + (
-                largest_offcut / (sheet_width * sheet_height) * 0.01
-            )
+            # The fractional penalty is below one sheet: a larger offcut must
+            # never make buying an extra sheet preferable, even on large jobs.
+            offcut_ratio = largest_offcut / (sheet_width * sheet_height)
+            fitness = 1.0 / (sheets_used + (1.0 - offcut_ratio) * 0.01)
             scores.append(fitness)
             if fitness > best_fitness:
                 best_fitness = fitness
@@ -185,7 +195,9 @@ def run_optimizer(
                     if rng.random() < 0.05:
                         rotations[index] = 1 - rotations[index]
                 new_population.append((child_order, rotations))
-        population = new_population
+        elite_indices = sorted(range(len(population)), key=lambda i: scores[i], reverse=True)[:2]
+        elites = [(population[i][0].copy(), population[i][1].copy()) for i in elite_indices]
+        population = (elites + new_population)[:population_size]
 
     assert best_layout is not None
     return best_layout

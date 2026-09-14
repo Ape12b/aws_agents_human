@@ -27,6 +27,12 @@ export interface Project {
   customer?: string;
   source_summary: string;
   status: ProjectStatus;
+  workflow_stage: "sheet" | "gauged";
+  material_conflicts: Record<string, string>;
+  material_approvals: Record<string, string>;
+  gauging_issues: Record<string, string>;
+  stock_research: Record<string, Array<{ title: string; url?: string; snippet?: string; status: string }>>;
+  archived_at?: string | null;
   version: number;
   updated_at: string;
   specification: Record<string, string | number | boolean | string[] | null>;
@@ -116,4 +122,14 @@ export interface Project {
     timestamp: string;
     details: Record<string, unknown>;
   }>;
+}
+
+
+export interface MaterialOption {
+  id: string;
+  description: string;
+  material: string;
+  thickness_in: number;
+  stock_sizes: Array<{width_in: number; height_in: number; label: string}>;
+  stock_note: string;
 }

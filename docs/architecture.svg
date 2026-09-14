@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="810" viewBox="0 0 1360 810">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#47786b"/></marker><style>text{font-family:Arial,Helvetica,sans-serif;fill:#182a31}.label{font-size:12px;font-weight:700;letter-spacing:1.7px;fill:#126653}.title{font-size:23px;font-weight:700}.body{font-size:17px;fill:#526a70}.line{fill:none;stroke:#47786b;stroke-width:2;marker-end:url(#arrow)}.card{fill:white;stroke:#d7e3df;stroke-width:1.5;rx:16}</style></defs>
+<rect width="1360" height="810" fill="#f1f5f3"/>
+<text x="48" y="57" class="label">SIGNFLOW / SYSTEM ARCHITECTURE</text>
+<text x="48" y="109" font-size="39" font-weight="700">From approved brief to reviewed material plan</text>
+<text x="48" y="144" class="body">Human decisions stay explicit. Extraction and material calculations have separate responsibilities.</text>
+<rect class="card" x="48" y="210" width="210" height="145"/><text x="70" y="244" class="label">HUMAN</text><text x="70" y="282" class="title">Estimator</text><text x="70" y="313" class="body">Approved production</text><text x="70" y="336" class="body">brief and review</text>
+<path class="line" d="M258 282H302"/>
+<rect class="card" x="306" y="210" width="242" height="145"/><text x="328" y="244" class="label">AUTHENTICATED WEB</text><text x="328" y="282" class="title">Cognito + ALB</text><text x="328" y="313" class="body">Next.js on Fargate</text><text x="328" y="336" class="body">Editable project sheet</text>
+<path class="line" d="M548 282H592"/>
+<rect x="596" y="210" width="300" height="145" rx="16" fill="#153f39"/><text x="620" y="244" class="label" style="fill:#a6dfc4">PROJECT WORKFLOW</text><text x="620" y="282" class="title" style="fill:white">FastAPI on Fargate</text><text x="620" y="313" class="body" style="fill:#d1e4dc">Saved versions, conflict review</text><text x="620" y="336" class="body" style="fill:#d1e4dc">and human release approval</text>
+<path class="line" d="M896 282H968"/>
+<rect class="card" x="972" y="210" width="340" height="145"/><text x="996" y="244" class="label">PERSISTENT RECORD</text><text x="996" y="282" class="title">DynamoDB</text><text x="996" y="313" class="body">Projects, specifications and audit</text><text x="996" y="336" class="body">Archive, restore and delete</text>
+<path class="line" d="M746 355V402H272V448"/><path class="line" d="M746 355V448"/><path class="line" d="M746 402H1136V448"/>
+<rect class="card" x="48" y="452" width="448" height="184"/><text x="72" y="489" class="label">EXTRACT FACTS</text><text x="72" y="529" class="title">Strands + Amazon Nova Lite</text><text x="72" y="563" class="body">Structured facts from the approved text</text><text x="72" y="590" class="body">Missing facts remain open for review</text><text x="72" y="617" font-size="14" fill="#526a70">Direct Bedrock path active · AgentCore optional</text>
+<rect class="card" x="532" y="452" width="404" height="184"/><text x="556" y="489" class="label">CALCULATE STOCK</text><text x="556" y="529" class="title">Catalog + rectangular nesting</text><text x="556" y="563" class="body">4′ × 8′ and 5′ × 10′ planning stock</text><text x="556" y="590" class="body">Rotation, edge margin and kerf</text><text x="556" y="617" font-size="14" fill="#526a70">Visual layouts + material-plan CSV</text>
+<rect class="card" x="972" y="452" width="340" height="184"/><text x="996" y="489" class="label">RESEARCH EXCEPTIONS</text><text x="996" y="529" class="title">Supplier lookup + Strands</text><text x="996" y="563" class="body">Only when standard stock fails</text><text x="996" y="590" class="body">Evidence and supplier leads</text><text x="996" y="617" font-size="14" fill="#526a70">Human confirms custom stock</text>
+<rect x="48" y="679" width="1264" height="85" rx="12" fill="#e1ece6"/>
+<text x="72" y="714" font-size="17" font-weight="700">Prototype boundary</text><text x="72" y="742" font-size="16">Production inventory/load checks are simulated. Stock availability, material substitutions and release require human review.</text>
+</svg>

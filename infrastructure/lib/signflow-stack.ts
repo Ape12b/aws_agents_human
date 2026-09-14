@@ -75,7 +75,7 @@ export class SignFlowStack extends cdk.Stack {
         },
       }),
     });
-    agentImage.repository.grantPull(agentRole);
+    const agentImagePullGrant = agentImage.repository.grantPull(agentRole);
     agentRole.addToPolicy(new iam.PolicyStatement({
       actions: ["ecr:GetAuthorizationToken"],
       resources: ["*"],
@@ -117,6 +117,7 @@ export class SignFlowStack extends cdk.Stack {
       },
       protocolConfiguration: "HTTP",
     });
+    agentImagePullGrant.applyBefore(runtime);
 
     const vpc = new ec2.Vpc(this, "Vpc", {
       maxAzs: 2,
@@ -137,7 +138,10 @@ export class SignFlowStack extends cdk.Stack {
     };
     const logGroup = (name: string) => new logs.LogGroup(this, `${name}Logs`, {
       retention: logs.RetentionDays.ONE_WEEK,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      removalPolicy:
+        name === "Web"
+          ? cdk.RemovalPolicy.RETAIN
+          : cdk.RemovalPolicy.DESTROY,
     });
 
     const productionTask = new ecs.FargateTaskDefinition(this, "ProductionTask", {
@@ -173,9 +177,22 @@ export class SignFlowStack extends cdk.Stack {
       runtimePlatform,
     });
     projects.grantReadWriteData(apiTask.taskRole);
+    // Direct extraction avoids starting a new AgentCore session per short request.
+    // Limit access to the verified Nova Lite profile and its three model destinations.
+    apiTask.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({
+      actions: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      resources: [
+        `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/us.amazon.nova-lite-v1:0`,
+        ...["us-east-1", "us-east-2", "us-west-2"].map(region =>
+          `arn:${this.partition}:bedrock:${region}::foundation-model/amazon.nova-lite-v1:0`),
+      ],
+    }));
     apiTask.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ["bedrock-agentcore:InvokeAgentRuntime"],
-      resources: [runtime.attrAgentRuntimeArn],
+      resources: [
+        runtime.attrAgentRuntimeArn,
+        `${runtime.attrAgentRuntimeArn}/runtime-endpoint/DEFAULT`,
+      ],
     }));
     apiTask.addContainer("api", {
       image: ecs.ContainerImage.fromDockerImageAsset(apiImage),
@@ -187,6 +204,8 @@ export class SignFlowStack extends cdk.Stack {
         DATABASE_BACKEND: "dynamodb",
         DYNAMODB_TABLE: projects.tableName,
         AGENT_RUNTIME_ARN: runtime.attrAgentRuntimeArn,
+        ANALYZER_MODE: "bedrock",
+        BEDROCK_MODEL_ID: "us.amazon.nova-lite-v1:0",
         PRODUCTION_MANAGER_URL: "http://production-manager.signflow.local:8080",
       },
       healthCheck: {
@@ -218,9 +237,20 @@ export class SignFlowStack extends cdk.Stack {
     webTask.addContainer("web", {
       image: ecs.ContainerImage.fromDockerImageAsset(webImage),
       logging: ecs.LogDrivers.awsLogs({ logGroup: logGroup("Web"), streamPrefix: "app" }),
-      environment: { API_INTERNAL_URL: "http://api.signflow.local:8080" },
+      environment: {
+        API_INTERNAL_URL: "http://api.signflow.local:8080",
+        HOSTNAME: "0.0.0.0",
+        PORT: "3000",
+      },
       healthCheck: {
-        command: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3000/ >/dev/null || exit 1"],
+        command: [
+          "CMD-SHELL",
+          "wget -S -T 3 -O /dev/null http://127.0.0.1:3000/ >> /proc/1/fd/1 2>&1 || exit 1",
+        ],
+        interval: cdk.Duration.seconds(30),
+        timeout: cdk.Duration.seconds(5),
+        retries: 3,
+        startPeriod: cdk.Duration.seconds(60),
       },
       portMappings: [{ containerPort: 3000, name: "http" }],
     });
@@ -270,7 +300,8 @@ export class SignFlowStack extends cdk.Stack {
       securityGroup: albSecurityGroup,
       vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
     });
-    loadBalancer.setAttribute("deletion_protection.enabled", "true");
+    loadBalancer.setAttribute("deletion_protection.enabled", "false");
+    loadBalancer.setAttribute("idle_timeout.timeout_seconds", "240");
     const accessLogs = new s3.Bucket(this, "LoadBalancerAccessLogs", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       encryption: s3.BucketEncryption.S3_MANAGED,
@@ -290,7 +321,7 @@ export class SignFlowStack extends cdk.Stack {
     webService.attachToApplicationTargetGroup(targetGroup);
     webService.connections.allowFrom(loadBalancer, ec2.Port.tcp(3000), "ALB to web");
 
-    new elbv2.CfnListener(this, "HttpsListener", {
+    const httpsListener = new elbv2.CfnListener(this, "HttpsListener", {
       loadBalancerArn: loadBalancer.loadBalancerArn,
       port: 443,
       protocol: "HTTPS",
@@ -311,6 +342,7 @@ export class SignFlowStack extends cdk.Stack {
         { type: "forward", order: 2, targetGroupArn: targetGroup.targetGroupArn },
       ],
     });
+    webService.node.addDependency(httpsListener);
     new elbv2.CfnListener(this, "HttpRedirectListener", {
       loadBalancerArn: loadBalancer.loadBalancerArn,
       port: 80,

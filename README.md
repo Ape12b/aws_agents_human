@@ -10,7 +10,7 @@ SignFlow does not interpret contract drawings, certify code or accessibility com
 
 - Next.js estimator workspace
 - FastAPI workflow and deterministic planning service
-- Strands intake agent on Amazon Bedrock AgentCore Runtime
+- Strands extraction calling Amazon Bedrock directly from the API; optional AgentCore runtime
 - DynamoDB in AWS; SQLite for local container development
 - separate Production Manager API for ETA, load, and shortage simulation
 - Cognito hosted authentication with mandatory authenticator-app MFA
@@ -24,7 +24,7 @@ See [the architecture notes](docs/ARCHITECTURE.md), [demo script](docs/DEMO.md),
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. The web container proxies API calls over the Compose network. Local Compose uses a cost-free rule-based intake extractor so the complete demo works without AWS credentials. Set `ANALYZER_MODE=aws` to exercise Strands with Bedrock locally; AWS deployments use the AgentCore runtime.
+Open `http://localhost:3000`. The web container proxies API calls over the Compose network. Local Compose uses a cost-free rule-based intake extractor so the complete demo works without AWS credentials. Set `ANALYZER_MODE=bedrock` and `BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0` to exercise Strands with Bedrock. AWS intake uses this direct path to avoid creating an AgentCore execution environment per request.
 
 ```bash
 docker compose --profile test run --build --rm test
@@ -37,14 +37,14 @@ The isolated AgentCore production artifact is built explicitly for ARM64:
 docker compose --profile agentcore build agent-runtime
 ```
 
-With AWS credentials and Bedrock model access configured, run the five-case intake evaluation from the backend environment:
+With AWS credentials and Bedrock model access configured, run the seven-case intake evaluation from the backend environment:
 
 ```bash
 cd backend
 python -m evals.run_intake_evals
 ```
 
-It reports field-level checks and fails below a 90% extraction score. It is intentionally separate from CI because each run performs live model inference.
+It reports field-level checks, mismatches and elapsed time; any incorrect required field fails the evaluation. It is intentionally separate from CI because each run performs live model inference.
 
 ## Deploy to AWS
 
@@ -63,6 +63,14 @@ npx cdk deploy \
 
 - architectural drawing and advanced PDF interpretation
 - computer vision and contract-document conclusions
-- full two-dimensional nesting and remnant optimization
+- non-rectangular nesting, globally optimal packing and reusable-remnant inventory
 - structural mounting engineering
 - purchasing, ERP, and live shop-scheduling integrations
+
+## Editable-sheet workflow
+
+Descriptions now create an editable draft sheet before calculation. Save the reviewed dimensions, quantities and material selections, then run material gauging explicitly. See [the workflow and stock-research notes](docs/EDITABLE_SHEET.md).
+
+## License
+
+[MIT](LICENSE).

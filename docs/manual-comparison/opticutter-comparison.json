@@ -1,0 +1,223 @@
+[
+  {
+    "file": "optiCutter2d (5).csv",
+    "stock": [
+      [
+        60.0,
+        120.0,
+        3
+      ]
+    ],
+    "parts": [
+      {
+        "label": "campus map signs",
+        "width": 36.0,
+        "height": 48.0,
+        "quantity": 4
+      },
+      {
+        "label": "amenity identification sign",
+        "width": 12.0,
+        "height": 18.0,
+        "quantity": 10
+      },
+      {
+        "label": "feature wall sign",
+        "width": 55.0,
+        "height": 110.0,
+        "quantity": 1
+      }
+    ],
+    "total_parts": 15,
+    "signflow_same_export_batches": {
+      "zero_allowances": {
+        "sheets": 3,
+        "parts": 15,
+        "utilization": 70.01
+      },
+      "app_allowances": {
+        "sheets": 3,
+        "parts": 15,
+        "utilization": 70.01
+      }
+    }
+  },
+  {
+    "file": "optiCutter2d (6).csv",
+    "stock": [
+      [
+        48.0,
+        96.0,
+        3
+      ]
+    ],
+    "parts": [
+      {
+        "label": "directory signs",
+        "width": 30.0,
+        "height": 40.0,
+        "quantity": 4
+      },
+      {
+        "label": "donor recognition signs",
+        "width": 18.0,
+        "height": 24.0,
+        "quantity": 6
+      },
+      {
+        "label": "information signs",
+        "width": 12.0,
+        "height": 18.0,
+        "quantity": 10
+      }
+    ],
+    "total_parts": 20,
+    "signflow_same_export_batches": {
+      "zero_allowances": {
+        "sheets": 3,
+        "parts": 20,
+        "utilization": 69.1
+      },
+      "app_allowances": {
+        "sheets": 3,
+        "parts": 20,
+        "utilization": 69.1
+      }
+    }
+  },
+  {
+    "file": "optiCutter2d (7).csv",
+    "stock": [
+      [
+        48.0,
+        96.0,
+        2
+      ]
+    ],
+    "parts": [
+      {
+        "label": "exhibition title signs",
+        "width": 24.0,
+        "height": 48.0,
+        "quantity": 2
+      },
+      {
+        "label": "temporary wayfinding signs",
+        "width": 18.0,
+        "height": 24.0,
+        "quantity": 6
+      },
+      {
+        "label": "event information signs",
+        "width": 24.0,
+        "height": 36.0,
+        "quantity": 4
+      }
+    ],
+    "total_parts": 12,
+    "signflow_same_export_batches": {
+      "zero_allowances": {
+        "sheets": 2,
+        "parts": 12,
+        "utilization": 90.62
+      },
+      "app_allowances": {
+        "sheets": 3,
+        "parts": 12,
+        "utilization": 60.42
+      }
+    }
+  },
+  {
+    "file": "optiCutter2d (8).csv",
+    "stock": [
+      [
+        48.0,
+        96.0,
+        3
+      ]
+    ],
+    "parts": [
+      {
+        "label": "reception signs",
+        "width": 12.0,
+        "height": 24.0,
+        "quantity": 8
+      },
+      {
+        "label": "department identification signs",
+        "width": 8.0,
+        "height": 18.0,
+        "quantity": 12
+      },
+      {
+        "label": "meeting room signs",
+        "width": 6.0,
+        "height": 12.0,
+        "quantity": 24
+      },
+      {
+        "label": "room identification signs",
+        "width": 8.0,
+        "height": 10.0,
+        "quantity": 40
+      },
+      {
+        "label": "office identification signs",
+        "width": 4.0,
+        "height": 10.0,
+        "quantity": 30
+      }
+    ],
+    "total_parts": 114,
+    "signflow_same_export_batches": {
+      "zero_allowances": {
+        "sheets": 3,
+        "parts": 114,
+        "utilization": 73.5
+      },
+      "app_allowances": {
+        "sheets": 3,
+        "parts": 114,
+        "utilization": 73.5
+      }
+    }
+  },
+  {
+    "file": "optiCutter2d (9).csv",
+    "stock": [
+      [
+        48.0,
+        96.0,
+        1
+      ]
+    ],
+    "parts": [
+      {
+        "label": "commemorative plaques",
+        "width": 12.0,
+        "height": 16.0,
+        "quantity": 2
+      },
+      {
+        "label": "equipment identification signs",
+        "width": 8.0,
+        "height": 12.0,
+        "quantity": 4
+      }
+    ],
+    "total_parts": 6,
+    "signflow_same_export_batches": {
+      "zero_allowances": {
+        "sheets": 1,
+        "parts": 6,
+        "utilization": 16.67
+      },
+      "app_allowances": {
+        "sheets": 1,
+        "parts": 6,
+        "utilization": 16.67
+      }
+    }
+  }
+]

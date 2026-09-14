@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.domain.models import MissingField, SignSpecification
+from app.tools.catalog import load_catalog
 
 
 COMMON_REQUIRED_FIELDS: dict[str, tuple[str, str]] = {
@@ -69,6 +70,35 @@ def validate_sign_specification(specification: SignSpecification) -> list[Missin
             missing.append(
                 MissingField(field=field_name, question=question, severity="required", reason=reason)
             )
+
+    for field_name, catalog_name in (
+        ("panel_material_id", "materials.json"),
+        ("extrusion_sku", "linear_materials.json"),
+    ):
+        if field_name == "extrusion_sku" and specification.sign_family != "sign_box":
+            continue
+        sku = getattr(specification, field_name)
+        if not sku:
+            continue
+        catalog = load_catalog(catalog_name)
+        material = next((item for item in catalog if item["id"] == sku), None)
+        if material is None:
+            missing.append(MissingField(
+                field=field_name,
+                question=(f"Material '{sku}' is not in the controlled catalog. Confirm an "
+                          "approved catalog SKU, or have the required stock added to the catalog."),
+                severity="required",
+                reason="No material substitution or stock calculation is allowed without a matching catalog entry.",
+            ))
+        elif field_name == "panel_material_id" and specification.thickness_in is not None:
+            if specification.thickness_in != material["thickness_in"]:
+                missing.append(MissingField(
+                    field="thickness_in",
+                    question=(f"The specified thickness does not match '{sku}' "
+                              f"({material['thickness_in']} inches). Confirm the thickness or approved stock SKU."),
+                    severity="required",
+                    reason="The requested thickness must match the selected stock before planning.",
+                ))
 
     if specification.sign_family == "sign_box" and specification.illuminated and not specification.lighting_system:
         missing.append(MissingField(

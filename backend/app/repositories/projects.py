@@ -20,6 +20,8 @@ class ProjectRepository(Protocol):
 
     def list(self) -> list[Project]: ...
 
+    def delete(self, project_id: str, version: int) -> None: ...
+
 
 class SQLiteProjectRepository:
     """Small local adapter with the same document boundary intended for DynamoDB."""
@@ -50,7 +52,10 @@ class SQLiteProjectRepository:
     def save(self, project: Project) -> Project:
         document = project.model_dump_json()
         with self._connect() as connection:
-            connection.execute(
+            connection.execute("BEGIN IMMEDIATE")
+            if project.version > 1 and not connection.execute("SELECT 1 FROM projects WHERE id = ?", (project.id,)).fetchone():
+                raise ConcurrentProjectUpdate(project.id)
+            cursor = connection.execute(
                 """
                 INSERT INTO projects (id, document, status, updated_at)
                 VALUES (?, ?, ?, ?)
@@ -58,9 +63,12 @@ class SQLiteProjectRepository:
                     document = excluded.document,
                     status = excluded.status,
                     updated_at = excluded.updated_at
+                WHERE CAST(json_extract(projects.document, '$.version') AS INTEGER) = CAST(json_extract(excluded.document, '$.version') AS INTEGER) - 1
                 """,
                 (project.id, document, project.status.value, project.updated_at.isoformat()),
             )
+            if cursor.rowcount != 1:
+                raise ConcurrentProjectUpdate(project.id)
         return project
 
     def get(self, project_id: str) -> Project:
@@ -78,3 +86,13 @@ class SQLiteProjectRepository:
                 "SELECT document FROM projects ORDER BY updated_at DESC"
             ).fetchall()
         return [Project.model_validate_json(row["document"]) for row in rows]
+
+
+    def delete(self, project_id: str, version: int) -> None:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM projects WHERE id = ? AND CAST(json_extract(document, '$.version') AS INTEGER) = ?",
+                (project_id, version),
+            )
+            if cursor.rowcount != 1:
+                raise ConcurrentProjectUpdate(project_id)

@@ -31,6 +31,9 @@ def calculate_mixed_sheet_material(
     for line_item_id, width, height, quantity, allow_rotation in part_batches:
         if width <= 0 or height <= 0 or quantity <= 0:
             raise ValueError("Part dimensions and quantities must be positive")
+        if not ((width <= usable_width and height <= usable_height) or
+                (allow_rotation and height <= usable_width and width <= usable_height)):
+            raise ValueError(f"Item {line_item_id}: {width:g} x {height:g} in does not fit {stock_width_in:g} x {stock_height_in:g} in stock (usable {usable_width:g} x {usable_height:g} in; rotation {'allowed' if allow_rotation else 'disabled'})")
         for part_number in range(1, quantity + 1):
             parts.append(Part(width, height, allow_rotation))
             metadata.append((line_item_id, part_number))
